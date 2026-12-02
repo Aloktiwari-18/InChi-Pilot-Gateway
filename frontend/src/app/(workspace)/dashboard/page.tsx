@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import styles from "./dashboard.module.css";
 import { apiFetch } from "@/lib/api/client";
+import { unwrapPaginated, PaginatedResponse } from "@/lib/api/types";
 import { EmptyState } from "@/components/feedback/EmptyState";
 
 interface DashboardMetrics {
@@ -22,22 +23,65 @@ interface RecentMatchItem {
 }
 
 interface DashboardSummaryResponse {
+  total_suppliers?: number;
+  total_products?: number;
+  active_matches?: number;
+  open_opportunities?: number;
+  average_readiness?: number;
   metrics?: DashboardMetrics;
   recent_matches?: RecentMatchItem[];
-  average_readiness?: number;
 }
 
 export default function DashboardPage() {
-  const { data, isLoading } = useQuery<DashboardSummaryResponse>({
+  const { data: summaryData, isLoading: isSummaryLoading } = useQuery<DashboardSummaryResponse | null>({
     queryKey: ["dashboardSummary"],
-    queryFn: () => apiFetch<DashboardSummaryResponse>("/api/v1/dashboard/summary/"),
+    queryFn: async () => {
+      try {
+        return await apiFetch<DashboardSummaryResponse>("/api/v1/dashboard/summary/");
+      } catch {
+        return null;
+      }
+    },
     staleTime: 60 * 1000,
     retry: false,
   });
 
-  const metrics = data?.metrics;
-  const recentMatches = data?.recent_matches || [];
-  const readinessScore = data?.average_readiness ?? 0;
+  const { data: suppliers = [], isLoading: isSuppliersLoading } = useQuery<unknown[]>({
+    queryKey: ["suppliers"],
+    queryFn: async () => {
+      try {
+        const res = await apiFetch<unknown[] | PaginatedResponse<unknown>>("/api/v1/suppliers/");
+        return unwrapPaginated(res);
+      } catch {
+        return [];
+      }
+    },
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+
+  const { data: products = [], isLoading: isProductsLoading } = useQuery<unknown[]>({
+    queryKey: ["all_products"],
+    queryFn: async () => {
+      try {
+        const res = await apiFetch<unknown[] | PaginatedResponse<unknown>>("/api/v1/products/");
+        return unwrapPaginated(res);
+      } catch {
+        return [];
+      }
+    },
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+
+  const isLoading = isSummaryLoading && isSuppliersLoading && isProductsLoading;
+  const metrics = summaryData?.metrics;
+  const totalSuppliers = summaryData?.total_suppliers ?? metrics?.total_suppliers ?? suppliers.length;
+  const totalProducts = summaryData?.total_products ?? metrics?.total_products ?? products.length;
+  const activeMatches = summaryData?.active_matches ?? metrics?.active_matches ?? 0;
+  const openOpportunities = summaryData?.open_opportunities ?? metrics?.open_opportunities ?? 0;
+  const recentMatches = summaryData?.recent_matches || [];
+  const readinessScore = summaryData?.average_readiness ?? 0;
 
   return (
     <div className={styles.dashboardContainer}>
@@ -65,7 +109,7 @@ export default function DashboardPage() {
       </section>
 
       {/* ====================================================================
-          2. METRICS ROW: Live database counts (0 when unpopulated)
+          2. METRICS ROW: Live database counts
           ==================================================================== */}
       <section className={styles.statsRow} aria-label="Key Platform Metrics">
         {/* Suppliers Stat */}
@@ -82,7 +126,7 @@ export default function DashboardPage() {
             <span className={styles.statLabel}>Suppliers</span>
             <div className={styles.statValues}>
               <span className={styles.statNumber}>
-                {isLoading ? "—" : metrics?.total_suppliers ?? 0}
+                {isLoading ? "—" : totalSuppliers}
               </span>
             </div>
           </div>
@@ -101,7 +145,7 @@ export default function DashboardPage() {
             <span className={styles.statLabel}>Products</span>
             <div className={styles.statValues}>
               <span className={styles.statNumber}>
-                {isLoading ? "—" : metrics?.total_products ?? 0}
+                {isLoading ? "—" : totalProducts}
               </span>
             </div>
           </div>
@@ -118,7 +162,7 @@ export default function DashboardPage() {
             <span className={styles.statLabel}>AI Matches</span>
             <div className={styles.statValues}>
               <span className={styles.statNumber}>
-                {isLoading ? "—" : metrics?.active_matches ?? 0}
+                {isLoading ? "—" : activeMatches}
               </span>
             </div>
           </div>
@@ -136,7 +180,7 @@ export default function DashboardPage() {
             <span className={styles.statLabel}>Opportunities</span>
             <div className={styles.statValues}>
               <span className={styles.statNumber}>
-                {isLoading ? "—" : metrics?.open_opportunities ?? 0}
+                {isLoading ? "—" : openOpportunities}
               </span>
             </div>
           </div>

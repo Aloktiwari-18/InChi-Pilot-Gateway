@@ -1,0 +1,86 @@
+"""
+Buyer Requirement Schemas.
+
+Defines BuyerRequirementInput, MandatoryCriteriaInput, PreferenceCriteriaInput
+and EvidenceCriterionInput. Mandatory criteria and preferences are structurally
+separate (v2.2 REQ-014, REQ-015; MVP_FEATURES M5-AC1).
+
+The built-in v2.2 §9.2 rules read the requirement's own fields (category,
+specification, quantity and unit, maximum lead time, target price with currency
+and basis, required evidence). `mandatory_criteria` and `preference_criteria`
+carry the buyer's configured attributes (docs/ai/MATCHING_CONTRACT.md §6).
+
+Author: Alok Tiwari (C7 — AI Matching and Data Intelligence Engineer)
+Architecture: Component B (FastAPI AI Matching Engine)
+Status: Contract 0.3.0-proposed (docs/ai/MATCHING_CONTRACT.md).
+
+NOTE ON ARCHITECTURE & DECISIONS:
+# D-04 / D-05 are decided by Baseline v2.2: a fixed rule sequence and no weights.
+# No weight or weight key travels in the requirement.
+"""
+
+from pydantic import Field
+
+from ai_matching.core.constants import MAX_CRITERIA_PER_REQUIREMENT
+from ai_matching.schemas.common import (
+    BoundedJsonObject,
+    Code,
+    ContractModel,
+    Identifier,
+    LongText,
+    PositiveDecimal,
+    ShortText,
+)
+
+
+class MandatoryCriteriaInput(ContractModel):
+    """One buyer-configured mandatory criterion (v2.2 REQ-014)."""
+
+    criterion_key: Identifier
+    operator: Identifier
+    value: BoundedJsonObject = Field(default_factory=dict)
+
+
+class PreferenceCriteriaInput(ContractModel):
+    """One buyer preference (v2.2 REQ-015). Shown as Met / Not Met / Unknown; never weighted."""
+
+    preference_key: Identifier
+    value: BoundedJsonObject = Field(default_factory=dict)
+
+
+class EvidenceCriterionInput(ContractModel):
+    """Required or preferred evidence type (v2.2 REQ-016)."""
+
+    evidence_type: Identifier
+    classification: Code = Field(description="'mandatory' or 'preferred'.")
+
+
+class BuyerRequirementInput(ContractModel):
+    """One exact version of a buyer requirement (v2.2 REQ-001 to REQ-017)."""
+
+    requirement_id: Identifier
+    requirement_version: int = Field(ge=1)
+    requirement_status: Code = Field(description="Must be Ready for Matching (v2.2 §9.2 rule 1).")
+    title: ShortText = ""
+    product_category: Code = ""
+    specification_text: LongText = ""
+    target_market: Code = ""
+
+    quantity_value: PositiveDecimal | None = None
+    quantity_unit: Code = ""
+    target_price_min: PositiveDecimal | None = None
+    target_price_max: PositiveDecimal | None = None
+    currency_code: Code = ""
+    price_basis: Code = ""
+    required_lead_time_value: int | None = Field(default=None, gt=0)
+    required_lead_time_unit: Code = ""
+
+    mandatory_criteria: list[MandatoryCriteriaInput] = Field(
+        default_factory=list, max_length=MAX_CRITERIA_PER_REQUIREMENT
+    )
+    preference_criteria: list[PreferenceCriteriaInput] = Field(
+        default_factory=list, max_length=MAX_CRITERIA_PER_REQUIREMENT
+    )
+    evidence_criteria: list[EvidenceCriterionInput] = Field(
+        default_factory=list, max_length=MAX_CRITERIA_PER_REQUIREMENT
+    )

@@ -51,12 +51,52 @@ export interface CsrfResponse {
 
 /**
  * ============================================================================
- * M2: Supplier Registry Types (from Lean Field Dictionary)
- * Lifecycle: Draft / Complete / Archived only
+ * Generic DRF Paginated Response structure returned by PageNumberPagination
  * ============================================================================
  */
-export type SupplierStatus = "Draft" | "Complete" | "Archived";
-export type SupplierType = "Manufacturer" | "Trader" | "Distributor" | "Service Provider" | "Other";
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+/**
+ * Safely unwraps paginated DRF results or returns a raw array.
+ */
+export function unwrapPaginated<T>(data: T[] | PaginatedResponse<T> | null | undefined): T[] {
+  if (!data) return [];
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === "object" && "results" in data && Array.isArray((data as PaginatedResponse<T>).results)) {
+    return (data as PaginatedResponse<T>).results;
+  }
+  return [];
+}
+
+/**
+ * ============================================================================
+ * M2: Supplier Registry Types (OpenAPI 3.0.3 Compatible)
+ * Lifecycle: draft / complete / archived
+ * ============================================================================
+ */
+export type SupplierStatus =
+  | "draft"
+  | "complete"
+  | "archived"
+  | "Draft"
+  | "Complete"
+  | "Archived";
+
+export type SupplierType =
+  | "manufacturer"
+  | "merchant_exporter"
+  | "trader"
+  | "Manufacturer"
+  | "Merchant Exporter"
+  | "Trader"
+  | "Distributor"
+  | "Service Provider"
+  | "Other";
 
 export interface SupplierContactDetails {
   contact_name?: string;
@@ -65,74 +105,349 @@ export interface SupplierContactDetails {
 }
 
 export interface Supplier {
-  supplier_id: string;
+  id: string;
+  supplier_id: string; // Backwards compatibility alias for id
   legal_name: string;
+  trade_name?: string;
   country_of_registration: string;
   supplier_type: SupplierType;
-  address_registration_reference?: string;
-  contact_details?: SupplierContactDetails;
+  address?: string;
+  address_registration_reference?: string; // Backwards compatibility alias for address
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  contact_details?: SupplierContactDetails; // Backwards compatibility alias
   industry_description?: string;
   capability_attributes?: string;
   record_status: SupplierStatus;
   evidence_refs?: string[];
   version: number;
+  created_by?: string | null;
   created_at?: string;
   updated_at?: string;
 }
 
+export interface SupplierRequest {
+  legal_name: string;
+  trade_name?: string;
+  country_of_registration: string;
+  supplier_type?: SupplierType | "";
+  address?: string;
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  industry_description?: string;
+  record_status?: SupplierStatus;
+  version?: number;
+}
+
+export type PaginatedSupplierList = PaginatedResponse<Supplier>;
+
 /**
  * ============================================================================
- * M3: Product Catalogue Types (from Lean Field Dictionary)
+ * M3: Product Catalogue Types (OpenAPI 3.0.3 Compatible)
  * ============================================================================
  */
-export type TranslationStatus = "Not provided" | "Provided – unreviewed" | "Reviewed";
+export type TranslationStatus =
+  | "not_provided"
+  | "provided_unreviewed"
+  | "reviewed"
+  | "Not provided"
+  | "Provided – unreviewed"
+  | "Reviewed";
+
+export type MoqUnit = "MT" | "KG" | "PIECES" | "BOXES" | "CONTAINERS" | string;
+export type CurrencyCode = "USD" | "INR" | "CNY" | "EUR" | string;
+export type CapacityUnit = "MT" | "KG" | "PIECES" | "BOXES" | "CONTAINERS" | string;
+export type CapacityPeriod = "MONTH" | "YEAR" | "QUARTER" | string;
+export type LeadTimeUnit = "DAYS" | "WEEKS" | "MONTHS" | string;
 
 export interface Product {
-  product_id: string;
-  supplier_id: string;
+  id: string;
+  product_id: string; // Backwards compatibility alias for id
+  supplier: string; // Supplier UUID foreign key
+  supplier_id: string; // Backwards compatibility alias for supplier
+  supplier_name?: string;
   product_name: string;
   product_category: string;
   description?: string;
-  specifications?: string;
-  origin?: string;
-  minimum_order_quantity?: number;
-  minimum_order_unit?: string;
-  indicative_price_min?: number;
-  indicative_price_max?: number;
-  currency?: string;
-  price_basis?: string;
-  capacity_quantity?: number;
-  capacity_unit?: string;
-  capacity_period?: string;
-  lead_time_value?: number;
-  lead_time_unit?: string;
-  evidence_refs?: string[];
   product_name_zh?: string;
   short_description_zh?: string;
   translation_status: TranslationStatus;
+  origin?: string;
+  specifications?: string;
+  moq_value?: string | number | null;
+  moq_unit?: MoqUnit;
+  minimum_order_quantity?: number; // Backwards compatibility alias for moq_value
+  minimum_order_unit?: string; // Backwards compatibility alias for moq_unit
+  price_min?: string | number | null;
+  price_max?: string | number | null;
+  indicative_price_min?: number; // Backwards compatibility alias for price_min
+  indicative_price_max?: number; // Backwards compatibility alias for price_max
+  currency?: CurrencyCode;
+  price_basis?: string;
+  capacity_quantity?: string | number | null;
+  capacity_unit?: CapacityUnit;
+  capacity_period?: CapacityPeriod;
+  lead_time_value?: number | null;
+  lead_time_unit?: LeadTimeUnit;
+  evidence_refs?: string[];
   version: number;
+  created_by?: string | null;
   created_at?: string;
   updated_at?: string;
 }
 
+export interface ProductRequest {
+  supplier: string;
+  product_name: string;
+  product_category: string;
+  description?: string;
+  product_name_zh?: string;
+  short_description_zh?: string;
+  translation_status?: TranslationStatus;
+  origin?: string;
+  specifications?: string;
+  moq_value?: string | null;
+  moq_unit?: MoqUnit;
+  price_min?: string | null;
+  price_max?: string | null;
+  currency?: CurrencyCode;
+  price_basis?: string;
+  capacity_quantity?: string | null;
+  capacity_unit?: CapacityUnit;
+  capacity_period?: CapacityPeriod;
+  lead_time_value?: number | null;
+  lead_time_unit?: LeadTimeUnit;
+  version?: number;
+}
+
+export type PaginatedProductList = PaginatedResponse<Product>;
+
 /**
  * ============================================================================
- * Evidence Metadata Types (from Lean Field Dictionary)
+ * Evidence Metadata Types (OpenAPI 3.0.3 Compatible)
  * ============================================================================
  */
-export type EvidencePresenceStatus = "Provided" | "Missing";
-export type EvidenceReviewStatus = "Pending Review" | "Verified" | "Rejected";
+export type EvidencePresenceStatus = "Provided" | "Missing" | string;
+export type EvidenceReviewStatus = "Pending Review" | "Verified" | "Rejected" | string;
 
-export interface EvidenceMetadata {
-  evidence_id: string;
-  entity_type: "supplier" | "product";
-  entity_id: string;
+export interface EvidenceItem {
+  id: string;
+  evidence_id: string; // Backwards compatibility alias for id
+  supplier?: string | null;
+  product?: string | null;
+  entity_type?: "supplier" | "product"; // Backwards compatibility alias
+  entity_id?: string; // Backwards compatibility alias
   document_type: string;
   evidence_reference: string;
   document_name?: string;
-  issue_date?: string;
+  issue_date?: string | null;
   expiry_date?: string | null;
   presence_status: EvidencePresenceStatus;
   review_status: EvidenceReviewStatus;
   created_at?: string;
+  updated_at?: string;
 }
+
+export interface EvidenceItemRequest {
+  supplier?: string | null;
+  product?: string | null;
+  document_type: string;
+  evidence_reference: string;
+  document_name?: string;
+  issue_date?: string | null;
+  expiry_date?: string | null;
+  presence_status?: string;
+  review_status?: string;
+}
+
+// Backwards compatibility alias
+export type EvidenceMetadata = EvidenceItem;
+export type PaginatedEvidenceItemList = PaginatedResponse<EvidenceItem>;
+
+/**
+ * ============================================================================
+ * M4: China-Readiness Assessment Types (Baseline Version 2.2 - 16 Nov 2026)
+ * Workflow States: Draft | Submitted | Under Review | Information Required | Review Complete | Archived
+ * Outcomes: Ready for Matching | Information Required | Not Currently Eligible | Pending review
+ * Evidence Conditions: NOT_PROVIDED | SELF_DECLARED | DOCUMENT_RECEIVED_UNVERIFIED |
+ *                      OFFICIAL_SOURCE_CHECKED | THIRD_PARTY_REPORT_RECEIVED_UNVERIFIED |
+ *                      THIRD_PARTY_REPORT_SOURCE_CHECKED | EXPIRED | DISCREPANCY | NOT_APPLICABLE
+ * ============================================================================
+ */
+export type AssessmentStatus =
+  | "Draft"
+  | "Submitted"
+  | "Under Review"
+  | "Information Required"
+  | "Review Complete"
+  | "Archived"
+  | "More information required"
+  | "Reviewed";
+
+export type AssessmentOutcome =
+  | "Ready for Matching"
+  | "Information Required"
+  | "Not Currently Eligible"
+  | "Pending review"
+  | "China-ready"
+  | "Conditionally ready"
+  | "Not ready";
+
+export type EvidenceCondition =
+  | "NOT_PROVIDED"
+  | "SELF_DECLARED"
+  | "DOCUMENT_RECEIVED_UNVERIFIED"
+  | "OFFICIAL_SOURCE_CHECKED"
+  | "THIRD_PARTY_REPORT_RECEIVED_UNVERIFIED"
+  | "THIRD_PARTY_REPORT_SOURCE_CHECKED"
+  | "EXPIRED"
+  | "DISCREPANCY"
+  | "NOT_APPLICABLE";
+
+export interface ReadinessQuestion {
+  id: string; // e.g. "CR-01" to "CR-18"
+  category: string;
+  question_text: string;
+  guidance: string;
+  is_mandatory: boolean;
+  response_type?:
+    | "text"
+    | "enum_text"
+    | "text_or_na"
+    | "text_or_unknown"
+    | "linked_product"
+    | "choice"
+    | "number_unit_period"
+    | "number_unit_days"
+    | "amount_text_unknown"
+    | "multi_select"
+    | "status_pair"
+    | "declaration_checkbox";
+  options?: string[];
+  evidence_rule?: string;
+  required_evidence_type?: string;
+}
+
+export interface AssessmentAnswer {
+  question_id: string;
+  response: string;
+  evidence_condition?: EvidenceCondition;
+  evidence_reference?: string;
+  notes?: string;
+  is_limitation_declared?: boolean;
+}
+
+export interface AssessmentHistoryEntry {
+  id: string;
+  action: "Created" | "Submitted" | "Returned for info" | "Outcome recorded" | "Resubmitted" | "Assignment accepted";
+  actor: string;
+  timestamp: string;
+  notes?: string;
+  outcome?: AssessmentOutcome;
+}
+
+export interface SupplierAssessment {
+  assessment_id: string;
+  supplier_id: string;
+  supplier_name: string;
+  product_ids?: string[];
+  product_name?: string;
+  questionnaire_version: string; // "Version 2.2"
+  status: AssessmentStatus;
+  workflow_state?: AssessmentStatus;
+  completeness: CompletenessStatus;
+  outcome: AssessmentOutcome;
+  outcome_reason?: string;
+  missing_items?: string[];
+  blocking_items?: string[];
+  submitted_by?: string;
+  submitted_at?: string;
+  reviewed_by?: string;
+  reviewed_at?: string;
+  answers: AssessmentAnswer[];
+  history?: AssessmentHistoryEntry[];
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * ============================================================================
+ * M5: Buyer Requirement Types (from Buyer Requirement Field Dictionary v1.2)
+ * ============================================================================
+ */
+export type RequirementStatus = "Draft" | "In Review" | "Ready for Matching" | "Closed" | "Archived";
+export type CompletenessStatus = "Complete" | "Incomplete";
+export type OrderFrequency = "One-off" | "Monthly" | "Quarterly" | "Annual";
+
+export type ProductCategory =
+  | "Agriculture and Food"
+  | "Textiles"
+  | "Engineering Goods"
+  | "Electronic Goods"
+  | "Chemicals"
+  | "Minerals & Metals"
+  | "Marine Products";
+
+export interface RequirementCriterion {
+  id: string;
+  name: string;
+  type: "mandatory" | "preferred";
+  notes?: string;
+}
+
+export interface RequiredEvidenceItem {
+  id: string;
+  document_name: string;
+  is_mandatory: boolean; // Mandatory eligibility vs Preference
+}
+
+export interface BuyerRequirement {
+  requirement_id: string; // BUY-001
+  buyer_organisation_name: string; // BUY-002
+  buyer_reference?: string; // BUY-003
+  owner_user_id: string; // BUY-004
+  target_market: string; // BUY-005 (Target market != delivery destination)
+  product_category_id: ProductCategory; // BUY-006 (One of the 7 working categories)
+  requirement_title: string; // BUY-007
+  product_specifications?: string; // BUY-008
+  quantity_value?: number; // BUY-009
+  quantity_unit?: string; // BUY-010
+  order_frequency?: OrderFrequency; // BUY-011
+  target_price_min?: number; // BUY-012
+  target_price_max?: number; // BUY-013
+  currency_code?: string; // BUY-014
+  price_basis?: string; // BUY-015
+  required_evidence?: RequiredEvidenceItem[]; // BUY-016
+  delivery_location?: string; // BUY-017
+  delivery_window_start?: string; // BUY-018
+  delivery_window_end?: string; // BUY-019
+  required_lead_time_value?: number; // BUY-020
+  required_lead_time_unit?: string; // BUY-021
+  mandatory_criteria?: RequirementCriterion[]; // BUY-022
+  preferred_criteria?: RequirementCriterion[]; // BUY-023
+  buyer_preferences?: string; // BUY-025
+  requirement_notes?: string; // BUY-026
+  buyer_verification_status?: string; // BUY-027
+  requirement_status: RequirementStatus; // BUY-028
+  completeness_status: CompletenessStatus; // BUY-029
+  version: number; // BUY-030
+  matching_ready: boolean; // BUY-032
+  blocking_reasons?: string[]; // BUY-032
+  created_at?: string; // BUY-031
+  updated_at?: string; // BUY-031
+  created_by?: string; // BUY-031
+  updated_by?: string; // BUY-031
+}
+
+/**
+ * ============================================================================
+ * OpenAPI 3.0.3 Generated Type Aliases
+ * ============================================================================
+ */
+export type { paths as ApiPaths, components as ApiComponents } from "./schema";
+export type BackendBuyerRequirement = import("./schema").components["schemas"]["BuyerRequirement"];
+export type BackendBuyerRequirementRequest = import("./schema").components["schemas"]["BuyerRequirementRequest"];
+export type BackendDashboardSummary = import("./schema").components["schemas"]["DashboardSummary"];
+

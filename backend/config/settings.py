@@ -10,7 +10,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY", "insecure-dev-key-change-in-production-inchi-gateway-2026")
 DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
+ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if host.strip()]
 
 # Application definition
 INSTALLED_APPS = [
@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Admin static files under gunicorn (ARCHITECTURE.md §5)
     "config.middleware.CorrelationIdMiddleware",  # InChi Request Correlation Tracking
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -140,6 +141,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "v0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    # One stable name for the v2.2 §7 condition set, shared by assessment evidence
+    # and the registry evidence verify action.
+    "ENUM_NAME_OVERRIDES": {
+        "EvidenceConditionEnum": "apps.readiness.models.EvidenceCondition",
+    },
 }
 
 # Session & Cookie Security
@@ -151,6 +157,7 @@ SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "False").lower() in (
 CSRF_COOKIE_HTTPONLY = False  # Allows Next.js frontend to read token for X-CSRFToken header
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", "False").lower() in ("true", "1")
+CSRF_FAILURE_VIEW = "config.exceptions.csrf_failure"
 
 # CSRF Trusted Origins & CORS
 csrf_trusted = os.getenv("CSRF_TRUSTED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")

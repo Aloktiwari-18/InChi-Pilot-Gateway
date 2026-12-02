@@ -1,6 +1,41 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { apiFetch, getCookie } from "./client";
-import { ApiError } from "./types";
+import { ApiError, unwrapPaginated, PaginatedResponse } from "./types";
+
+describe("unwrapPaginated", () => {
+  it("extracts results from a DRF PaginatedResponse envelope", () => {
+    const paginated: PaginatedResponse<{ id: string; name: string }> = {
+      count: 2,
+      next: null,
+      previous: null,
+      results: [
+        { id: "uuid-1", name: "Supplier A" },
+        { id: "uuid-2", name: "Supplier B" },
+      ],
+    };
+
+    const unwrapped = unwrapPaginated(paginated);
+    expect(unwrapped).toHaveLength(2);
+    expect(unwrapped[0].name).toBe("Supplier A");
+    expect(unwrapped.filter((s) => s.name.includes("A"))).toHaveLength(1);
+  });
+
+  it("returns the original array when given a direct array response", () => {
+    const rawArray = [{ id: "1", name: "Product X" }];
+    const unwrapped = unwrapPaginated(rawArray);
+    expect(unwrapped).toHaveLength(1);
+    expect(unwrapped).toBe(rawArray);
+  });
+
+  it("returns an empty array when given null, undefined, or empty envelope", () => {
+    expect(unwrapPaginated(null)).toEqual([]);
+    expect(unwrapPaginated(undefined)).toEqual([]);
+    expect(
+      unwrapPaginated({ count: 0, next: null, previous: null, results: [] })
+    ).toEqual([]);
+  });
+});
 
 describe("getCookie", () => {
   beforeEach(() => {
@@ -124,5 +159,84 @@ describe("apiFetch", () => {
 
     expect(result).toEqual({ retried: true });
     expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+
+  describe("401 unauthenticated redirect handling", () => {
+    const originalLocation = window.location;
+
+    beforeEach(() => {
+      delete (window as any).location;
+      window.location = {
+        ...originalLocation,
+        pathname: "/requirements",
+        search: "?tab=criteria",
+        href: "http://localhost:3000/requirements?tab=criteria",
+      } as any;
+    });
+
+    afterEach(() => {
+      (window as any).location = originalLocation;
+    });
+
+    it("redirects unauthenticated 401 requests to /login?next=<path>", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            code: "not_authenticated",
+            message: "Authentication credentials were not provided.",
+          }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      await expect(apiFetch("/api/v1/auth/me/")).rejects.toThrow(ApiError);
+      expect(window.location.href).toBe("/login?next=%2Frequirements%3Ftab%3Dcriteria");
+    });
+
+    it("redirects 401 with standard DRF detail without code", async () => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            detail: "Authentication credentials were not provided.",
+          }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      await expect(apiFetch("/api/v1/requirements/")).rejects.toThrow(ApiError);
+      expect(window.location.href).toBe("/login?next=%2Frequirements%3Ftab%3Dcriteria");
+    });
+
+    it("does not redirect when skipAuthRedirect is true", async () => {
+      window.location.href = "http://localhost:3000/requirements";
+
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ detail: "Not logged in" }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      await expect(
+        apiFetch("/api/v1/auth/me/", { skipAuthRedirect: true })
+      ).rejects.toThrow(ApiError);
+
+      expect(window.location.href).toBe("http://localhost:3000/requirements");
+    });
+
+    it("does not redirect when already on /login", async () => {
+      window.location.pathname = "/login";
+      window.location.href = "http://localhost:3000/login";
+
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ detail: "Invalid credentials" }),
+          { status: 401, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+      await expect(apiFetch("/api/v1/auth/login/")).rejects.toThrow(ApiError);
+      expect(window.location.href).toBe("http://localhost:3000/login");
+    });
   });
 });

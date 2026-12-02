@@ -1,4 +1,5 @@
 from rest_framework.permissions import BasePermission
+from rest_framework.exceptions import PermissionDenied
 from apps.accounts.models import Role
 from apps.accounts.policy import is_role_allowed, OBJECT_RULES
 
@@ -17,7 +18,7 @@ class RolePermission(BasePermission):
         "POST": "create",
         "PUT": "update",
         "PATCH": "update",
-        "DELETE": "deactivate",
+        "DELETE": "destroy",
     }
 
     def has_permission(self, request, view):
@@ -29,11 +30,14 @@ class RolePermission(BasePermission):
             # Deny by default if policy_resource is omitted
             return False
 
+        # A method the view does not support at all (e.g. DELETE on users) is not an
+        # authorisation question: let DRF answer 405 with an accurate Allow header.
+        if request.method.lower() not in getattr(view, "http_method_names", ()):
+            return True
+
         action = getattr(view, "action", None)
         if action == "partial_update":
             action = "update"
-        elif action == "destroy":
-            action = "deactivate"
         elif not action:
             # Fall back to HTTP method mapping
             if hasattr(view, "kwargs") and "pk" in view.kwargs and request.method == "GET":
@@ -48,8 +52,6 @@ class RolePermission(BasePermission):
         action = getattr(view, "action", None)
         if action == "partial_update":
             action = "update"
-        elif action == "destroy":
-            action = "deactivate"
 
         rule_key = f"{resource}.{action}"
 
@@ -58,12 +60,12 @@ class RolePermission(BasePermission):
         # Self-review check
         if rules.get("deny_self_review"):
             if hasattr(obj, "submitted_by") and obj.submitted_by == request.user:
-                return False
+                raise PermissionDenied("Reviewer cannot approve an assessment they submitted.")
 
         # Self-deactivation check
         if rules.get("deny_self_deactivate"):
             if obj == request.user:
-                return False
+                raise PermissionDenied("You cannot deactivate your own account.")
 
         return True
 

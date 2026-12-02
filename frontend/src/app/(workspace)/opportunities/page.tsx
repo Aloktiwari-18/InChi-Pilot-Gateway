@@ -1,9 +1,30 @@
 "use client";
 
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api/client";
+import { unwrapPaginated, ApiError, PaginatedResponse } from "@/lib/api/types";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { LoadingSpinner } from "@/components/feedback/LoadingSpinner";
 
 export default function OpportunitiesPage() {
+  const { isLoading } = useQuery<unknown[] | null>({
+    queryKey: ["opportunities"],
+    queryFn: async () => {
+      try {
+        const res = await apiFetch<unknown[] | PaginatedResponse<unknown>>("/api/v1/opportunities/");
+        return unwrapPaginated(res);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+          return null;
+        }
+        throw err;
+      }
+    },
+    staleTime: 30 * 1000,
+    retry: false,
+  });
+
   return (
     <div>
       <div style={{ marginBottom: "1.5rem" }}>
@@ -15,10 +36,16 @@ export default function OpportunitiesPage() {
         </p>
       </div>
 
-      <EmptyState
-        title="No Commercial Opportunities"
-        guidance="Opportunities are generated exclusively from accepted candidate dispositions in a matching run."
-      />
+      {isLoading ? (
+        <div style={{ padding: "3rem", display: "flex", justifyContent: "center" }}>
+          <LoadingSpinner label="Loading commercial pipeline..." />
+        </div>
+      ) : (
+        <EmptyState
+          title="No Commercial Opportunities"
+          guidance="Opportunities are generated exclusively from accepted candidate dispositions in a matching run."
+        />
+      )}
     </div>
   );
 }
