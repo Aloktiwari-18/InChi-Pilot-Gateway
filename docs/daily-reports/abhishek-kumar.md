@@ -6,6 +6,36 @@ Only Abhishek Kumar writes in this file. Newest entry first.
 
 <!-- Add new entries directly below this line. -->
 
+## After Week 8 - 19 December 2026-2 January 2027
+
+_Updated on 2027-01-02 (commit history, PRs and test outputs from 19 Dec 2026 to 2 Jan 2027). Covers post-Week-8 closure work through the 2 Jan code freeze toward the 3 Jan handover (D-30)._
+
+**Completed** (all merged on `main`)
+- M6 matching run/retry API & Week 8 report - merged 19 Dec - [PR #148](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/148), [PR #149](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/149).
+- Config/security hardening & handover pack: `NEW-29`/`NEW-06` (`DatabaseCache` login throttle, TD-04) - [PR #150](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/150) (19 Dec); [BACKEND_HANDOVER.md](../../backend/BACKEND_HANDOVER.md) - [PR #154](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/154) (21 Dec); `ISSUE-017` Compose/env cleanup - [PR #164](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/164) (23 Dec).
+- M7 dispositions (`D-06`), `NEW-28` confirmed evidence failure API & `NEW-19` Ruff/Django 5.2 cleanup - [PR #153](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/153), [PR #156](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/156), [PR #192](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/192) (20-26 Dec).
+- Contract & BNCS alignment PRs: `product_type_code` & canonical evidence subject ([PR #160](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/160), 22 Dec); `NEW-37`, `NEW-05` & `NEW-04` CFG-12 ([PR #179](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/179), 25 Dec); `ISSUE-048` TD-13 `X-Engine-Token` client ([PR #180](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/180), 25 Dec); `NEW-34` APR-15 Ready gate ([PR #183](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/183), 25 Dec); `NEW-47` APR-16 wording/env ([PR #188](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/188), 25 Dec).
+- Close-out API controls: `NEW-46` Ready-to-Draft return, `NEW-44` CR-05 review gate & `NEW-49` CR-14 gate/warnings ([PR #202](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/202), 31 Dec); `NEW-52` stale-Accept refusal & `NEW-35` APR-49 archived-product filter ([PR #211](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/211), 1 Jan); `NEW-50` append-only supplier/product version recording & run/result snapshots, `NEW-40` `test_date`/`lot_number` APIs & `NEW-51` finding `reason_code` ([PR #214](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/214), 1 Jan, with Aryan's lot-lock fixes `bdb088e`); `NEW-40` 90-day lab report readiness check & `NEW-54` `MATCHING_DICTIONARY_ENABLED=false` Compose default ([PR #215](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/215), 2 Jan).
+
+**Meetings, reviews and coordination**
+- Coordinated schema cutover, contracts (`0.5.0` -> `0.8.0`), QA fixtures, security retests & merge order via PRs and team channel with Vishal (`#159`, `#182`, `#191`, `#204`, `#216`), Alok (`#181`, `#185`, `#206`, `#207`, `#210`, `#212`), Priyanka (`#152`, `#155`, `#166`, `#213`), Ajendra (`#170`, `#195`, `TD-04`/`TD-13`), Harish (`#190`, [1 Jan QA record](../qa/closure-2027-01-01.md)), and Aryan (`#184`, `#201`, `#214`, `#220`, `#224`).
+- Audited Aryan's 2 Jan close-out C5 diffs in [PR #220](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/220) (`NEW-54` switched-off API/Compose wiring) and [PR #224](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/224) (`ISSUE-046` criterion value/duplicate-key/preference validation).
+
+**In progress**
+- Syncing and closing this report ([PR #203](https://github.com/aryanghai12/InChi-Pilot-Gateway/pull/203)) and posting review confirmations on PR #220 / PR #224. No C5 code changes remain open before handover.
+
+**Tests and validation**
+- PR #202 (`c0fb4df`, 30 Dec, SQLite, `REQUIRE_ENGINE_TESTS=1`): `pytest --ds=config.settings apps` -> 525 passed, 14 skipped; QA backend suites -> 306 passed, 7 skipped; `database/apps/demand/tests` -> 11 passed; `ruff check .` & `ruff format --check .` -> clean; `manage.py spectacular` (PostgreSQL) -> 0 errors.
+- PR #214 (`ca807e0` before `bdb088e`, 1 Jan, SQLite): `pytest --ds=config.settings apps` -> 570 passed, 14 skipped, 637 subtests passed; QA backend suites -> 306 passed, 7 skipped; `database/apps/demand/tests` -> 11 passed. Independent PostgreSQL retest on `bf73822` ([1 Jan QA record](../qa/closure-2027-01-01.md)): `apps` -> 602 passed; QA suites -> 308 passed, 5 skipped; `ai_matching/tests` -> 221 passed; `database` -> 11 passed; OpenAPI & Ruff -> clean. *(Local Windows `pytest ai_matching/tests` had 1 untracked `providers/__pycache__` failure in `NoSemanticModuleTests`; clean in Git/CI.)*
+- PR #215 (`1f6779d`, 1 Jan, SQLite): `pytest --ds=config.settings apps/readiness apps/accounts/tests/test_security_posture.py` -> 153 passed, 1 skipped, 191 subtests passed; QA backend suites -> 306 passed, 7 skipped; `database/` -> 11 passed; `ruff check .` & `ruff format --check .` (165 files) -> clean; `manage.py spectacular --validate` (PostgreSQL) -> 0 errors. Independent retest on `1f6779d` ([1 Jan QA record](../qa/closure-2027-01-01.md)): 114 passed, 95 subtests passed.
+
+**Blocked, dependencies and decisions needed**
+- `NEW-49` commodity mandatory-evidence mappings & `NEW-54` dictionary activation - blocked on BNCS `APR-14` verification & confirmation - since 2026-12-14 - [ISSUES.md](../../ISSUES.md).
+- Final handover gates with other owners/verifiers: `ISSUE-046` retest, UAT & final regression (Harish, Adrika), `NEW-50` demo & `NEW-42` final evaluation pack (Alok), security attestation (Ajendra), and BNCS acceptance / `APR-46` sign-off (Albert, Mohan Das).
+
+**Next week**
+- Post review approvals on PR #220 / PR #224 (`ISSUE-046`), merge PR #203 after approval, and support final verification before the 3 Jan handover (`v0.1-pilot`).
+
 ## Week 8 - 14 December-18 December 2026
 
 _Prepared on 2026-12-19 with an AI coding agent from git log, PRs and repository files._
