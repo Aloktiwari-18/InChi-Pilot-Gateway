@@ -198,12 +198,14 @@ By 2 January 2027, the following C7 and integrated changes merged into `main` (`
 
 ### 8.1 PostgreSQL CI run (2 January 2027)
 
-- **Baseline:** `main` at `d560d90` (`PostgreSQL 17`, `REQUIRE_ENGINE_TESTS=1`; earlier `bf73822` baseline recorded in [CI run 53237169662](https://github.com/aryanghai12/InChi-Pilot-Gateway/actions/runs/53237169662?pr=218), SHA `9f0c1bdcbf9b0e87c9573c6edbee596d365f7639`)
-- **Backend app suites (`pytest --ds=config.settings apps`):** `643 passed, 407 warnings in 190.39s`
-- **Matching engine tests (`pytest ai_matching/tests`):** `221 passed, 1 warning in 0.93s`
-- **QA cross-stack suites (`test_controls.py`, `test_week4_workflows.py`, `test_week5_matching.py`, `test_week6_regression.py`):** `308 passed, 5 skipped, 203 warnings in 19.45s`
+- **CI run:** [CI run 53298032158](https://github.com/aryanghai12/InChi-Pilot-Gateway/actions/runs/53298032158) (push to `main`, `PostgreSQL 17`, `REQUIRE_ENGINE_TESTS=1`)
+- **Tested commit SHA:** `d560d90d121f84747dc3b2c83cf37d9c3be4cb55`
+- **Earlier baseline:** `bf73822` (`602 passed` in the backend app suites; [CI run 53237169662](https://github.com/aryanghai12/InChi-Pilot-Gateway/actions/runs/53237169662?pr=218), SHA `9f0c1bdcbf9b0e87c9573c6edbee596d365f7639`)
+- **Backend app suites (`pytest --ds=config.settings apps`):** `643 passed, 407 warnings in 191.64s`
+- **Matching engine tests (`pytest ai_matching/tests`):** `221 passed, 1 warning in 0.90s`
+- **QA cross-stack suites (`test_controls.py`, `test_week4_workflows.py`, `test_week5_matching.py`, `test_week6_regression.py`):** `308 passed, 5 skipped, 203 warnings in 19.00s`
   - Skips (all pre-existing blocked items in `e2e/backend/test_week4_workflows.py`): `2` at line 438 (`W4-04`, `NEW-45` mandatory assessment evidence applicability); `1` at line 858 (`M4-AC4` `AC-10` immutable submission/history API absent); `1` at line 858 (`M4 v2.2 8.1` assignment/reassessment/archive contracts absent); `1` at line 858 (`M5-AC4` `D-23` reference/criteria-version API absent).
-- **Database model & seed regression (`pytest --ds=config.settings apps/demand/tests`):** `11 passed in 1.28s`
+- **Database model & seed regression (`pytest --ds=config.settings apps/demand/tests`):** `11 passed in 1.36s`
 
 ### 8.2 Supporting local Docker Compose smoke check (`dd20a6a`, 1 January 2027)
 

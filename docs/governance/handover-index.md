@@ -41,7 +41,7 @@ BNCS asked for one list with three states. This is the position on 2 January 202
 | Validation of buyer criteria (ISSUE-046) | PRs #220, #224 ([audit](AUDIT_2027-01-02.md#correction-after-harishs-test)) | Abhishek, Aryan | Harish's retest |
 | Matching engine (APR-27) | Contract `0.8.0`, rules `v2.2-rules-r8`; [test report](../ai/TEST_REPORT_v1.3.md) | Alok | Run on the final commit; BNCS acceptance |
 | Product and UX pack, user guide (APR-38, ISSUE-021) | [Drafts](../product/README.md) by Aryan, PR #220 | Adrika | Adrika's confirmation; UAT findings |
-| Dictionary v0.9.2 compatibility review | [Review](../source-documents/InChi_Alok_Technical_SignOff_Dictionary_v0.9.2_2026-12-24.pdf) | Alok | Signature and date fields are blank |
+| Dictionary v0.9.2 compatibility review | [Review](../source-documents/InChi_Alok_Technical_SignOff_Dictionary_v0.9.2_2026-12-24.pdf) | Alok | The review as issued has blank signature and date fields. [Signed copy](../source-documents/InChi_Alok_Technical_SignOff_Dictionary_v0.9.2_2026-12-24_SIGNED.pdf): the signature was added on 2 January 2027 (PR #227); its Date row shows 24 December 2026, the review date. Alok to confirm the signing date |
 | R8: development tools outside the runtime image | `frontend/Dockerfile`; [register §6](../security/REMEDIATION_REGISTER.md) | Priyanka, Ajendra | The built image was checked on 2 January: no `jsdom`, `parse5` or `vitest` ([audit](AUDIT_2027-01-02.md)). Albert's validation is missing |
 | Known limitations, Phase 2 backlog (APR-39) | [Limitations](known-limitations.md), [backlog](phase-2-backlog.md) | Aryan | BNCS review |
 

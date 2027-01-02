@@ -1,6 +1,6 @@
 # Technical Sign-off: Attribute Dictionary and Approval Sheet v0.9.2
 
-> **Repository copy of the sign-off as issued on 24 December 2026** and sent to Aryan Ghai the same day as a PDF (`InChi_Alok_Technical_SignOff_Dictionary_v0.9.2_2026-12-24.pdf`). The text below is unchanged from that PDF, except that the signature rows record how it was issued. Decisions made after it, and the work it leads to, are in [HANDOVER.md](HANDOVER.md) §6.
+> **Repository copy of the sign-off as issued on 24 December 2026** and sent to Aryan Ghai the same day as a PDF (`InChi_Alok_Technical_SignOff_Dictionary_v0.9.2_2026-12-24.pdf`). The text below is unchanged from that PDF, except that the signature rows record how it was issued. That PDF has blank signature and date fields. The signature was added on 2 January 2027 (PR #227), in a separate copy (`InChi_Alok_Technical_SignOff_Dictionary_v0.9.2_2026-12-24_SIGNED.pdf`); its Date row shows 24 December 2026, the review date. Decisions made after it, and the work it leads to, are in [HANDOVER.md](HANDOVER.md) §6.
 
 | Field | Entry |
 |---|---|
