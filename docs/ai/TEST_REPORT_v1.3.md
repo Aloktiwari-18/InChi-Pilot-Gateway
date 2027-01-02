@@ -185,9 +185,9 @@ Every failure is in `apps/dashboard/tests/test_dashboard.py` (Vishal's NEW-35 re
 
 Not run: PostgreSQL, Docker Compose, Playwright, the UI. The final acceptance run of the evaluation pack waits for the dictionary (APR-14; [EVALUATION_PACK.md](EVALUATION_PACK.md) P-06).
 
-## 8. Final pre-handover baseline on `main` (`bf73822`), 2 January 2027
+## 8. Final pre-handover baseline on `main` (`d560d90`), 2 January 2027
 
-By 2 January 2027, the following C7 and integrated changes merged into `main` (`bf73822`), bringing the matching contract to `0.8.0` and rules to `v2.2-rules-r8`:
+By 2 January 2027, the following C7 and integrated changes merged into `main` (`d560d90`, including PR #220, PR #224, PR #225), bringing the matching contract to `0.8.0` and rules to `v2.2-rules-r8`:
 
 | Change | Contract / Rules | Key Tests Added |
 |---|---|---|
@@ -198,13 +198,12 @@ By 2 January 2027, the following C7 and integrated changes merged into `main` (`
 
 ### 8.1 PostgreSQL CI run (2 January 2027)
 
-- **CI run:** [CI run 53237169662](https://github.com/aryanghai12/InChi-Pilot-Gateway/actions/runs/53237169662?pr=218) (`PostgreSQL 17`, `REQUIRE_ENGINE_TESTS=1`)
-- **Tested commit SHA:** `9f0c1bdcbf9b0e87c9573c6edbee596d365f7639` (on `main` `bf73822`)
-- **Backend app suites (`pytest --ds=config.settings apps`):** `602 passed, 376 warnings in 221.91s`
-- **Matching engine tests (`pytest ai_matching/tests`):** `221 passed, 1 warning in 1.20s`
-- **QA cross-stack suites (`test_controls.py`, `test_week4_workflows.py`, `test_week5_matching.py`, `test_week6_regression.py`):** `308 passed, 5 skipped, 203 warnings in 21.73s`
+- **Baseline:** `main` at `d560d90` (`PostgreSQL 17`, `REQUIRE_ENGINE_TESTS=1`; earlier `bf73822` baseline recorded in [CI run 53237169662](https://github.com/aryanghai12/InChi-Pilot-Gateway/actions/runs/53237169662?pr=218), SHA `9f0c1bdcbf9b0e87c9573c6edbee596d365f7639`)
+- **Backend app suites (`pytest --ds=config.settings apps`):** `643 passed, 407 warnings in 190.39s`
+- **Matching engine tests (`pytest ai_matching/tests`):** `221 passed, 1 warning in 0.93s`
+- **QA cross-stack suites (`test_controls.py`, `test_week4_workflows.py`, `test_week5_matching.py`, `test_week6_regression.py`):** `308 passed, 5 skipped, 203 warnings in 19.45s`
   - Skips (all pre-existing blocked items in `e2e/backend/test_week4_workflows.py`): `2` at line 438 (`W4-04`, `NEW-45` mandatory assessment evidence applicability); `1` at line 858 (`M4-AC4` `AC-10` immutable submission/history API absent); `1` at line 858 (`M4 v2.2 8.1` assignment/reassessment/archive contracts absent); `1` at line 858 (`M5-AC4` `D-23` reference/criteria-version API absent).
-- **Database model & seed regression (`pytest --ds=config.settings apps/demand/tests`):** `11 passed in 1.61s`
+- **Database model & seed regression (`pytest --ds=config.settings apps/demand/tests`):** `11 passed in 1.28s`
 
 ### 8.2 Supporting local Docker Compose smoke check (`dd20a6a`, 1 January 2027)
 
